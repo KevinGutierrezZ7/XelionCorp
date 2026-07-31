@@ -2,7 +2,9 @@ package com.xelion.sistema.service.impl;
 
 import com.xelion.sistema.dto.ProductoRequestDTO;
 import com.xelion.sistema.dto.ProductoResponseDTO;
+import com.xelion.sistema.model.Marca;
 import com.xelion.sistema.model.Producto;
+import com.xelion.sistema.repository.MarcaRepository;
 import com.xelion.sistema.repository.ProductoRepository;
 import com.xelion.sistema.service.ProductoService;
 import org.springframework.stereotype.Service;
@@ -14,15 +16,21 @@ import java.util.List;
 public class ProductoServiceImpl implements ProductoService {
 
     private final ProductoRepository productoRepository;
+    private final MarcaRepository marcaRepository; 
 
-    public ProductoServiceImpl(ProductoRepository productoRepository) {
+    public ProductoServiceImpl(ProductoRepository productoRepository, MarcaRepository marcaRepository) {
         this.productoRepository = productoRepository;
+        this.marcaRepository = marcaRepository;
     }
 
     @Override
     public ProductoResponseDTO crearProducto(ProductoRequestDTO productoRequestDTO) {
         Producto producto = new Producto();
-        producto.setIdMarca(productoRequestDTO.getIdMarca());
+        if (productoRequestDTO.getIdMarca() != null) {
+        Marca marca = marcaRepository.findById(productoRequestDTO.getIdMarca())
+            .orElseThrow(() -> new RuntimeException("Marca no encontrada"));
+        producto.setMarca(marca);
+    }
         producto.setCodigo(productoRequestDTO.getCodigo());
         producto.setNombre(productoRequestDTO.getNombre());
         producto.setDescripcion(productoRequestDTO.getDescripcion());
@@ -34,9 +42,11 @@ public class ProductoServiceImpl implements ProductoService {
 
         Producto productoGuardado = productoRepository.save(producto);
 
+        Long idMarcaGuardada = productoGuardado.getMarca() != null ? productoGuardado.getMarca().getId() : null;
+
         return new ProductoResponseDTO(
                 productoGuardado.getId(),
-                productoGuardado.getIdMarca(),
+                idMarcaGuardada,
                 productoGuardado.getCodigo(),
                 productoGuardado.getNombre(),
                 productoGuardado.getDescripcion(),
@@ -54,9 +64,10 @@ public class ProductoServiceImpl implements ProductoService {
         List<ProductoResponseDTO> productoResponseDTOs = new ArrayList<>();
 
         for (Producto producto : productos) {
+            Long idMarca = producto.getMarca() != null ? producto.getMarca().getId() : null;
             ProductoResponseDTO dto = new ProductoResponseDTO(
                     producto.getId(),
-                    producto.getIdMarca(),
+                    idMarca,
                     producto.getCodigo(),
                     producto.getNombre(),
                     producto.getDescripcion(),
