@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "MARCAS")
+@Table(name = "marcas")
 @Data // Genera Getters, Setters, toString, equals y hashCode automáticamente
 @NoArgsConstructor // Genera constructor vacío (obligatorio para JPA)
 @AllArgsConstructor // Genera constructor con todos los atributos
